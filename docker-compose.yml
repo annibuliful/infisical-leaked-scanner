@@ -1,0 +1,20 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: billing_app
+      POSTGRES_PASSWORD: hunter2-prod-pw
+      POSTGRES_DB: billing
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgres://billing_app:hunter2-prod-pw@db:5432/billing
+      STRIPE_SECRET_KEY: sk_live_51HqLyjFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFake00abcDEFG
+    depends_on:
+      - db
+    ports:
+      - "3000:3000"
