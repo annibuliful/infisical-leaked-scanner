@@ -4,7 +4,7 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: billing_app
-      POSTGRES_PASSWORD: hunter2-prod-pw
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: billing
     ports:
       - "5432:5432"
@@ -12,8 +12,8 @@ services:
   api:
     build: .
     environment:
-      DATABASE_URL: postgres://billing_app:hunter2-prod-pw@db:5432/billing
-      STRIPE_SECRET_KEY: sk_live_51HqLyjFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFakeFake00abcDEFG
+      DATABASE_URL: ${DATABASE_URL}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY}
     depends_on:
       - db
     ports:
