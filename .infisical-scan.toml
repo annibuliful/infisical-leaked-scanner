@@ -1,0 +1,60 @@
+# Custom Infisical secret-scan config.
+# Infisical's scan engine is a fork of gitleaks, so this file uses the same TOML schema.
+#
+# Two purposes:
+#   1. Add detection rules for tokens the default ruleset does not know about
+#      (here: Acme Corp's internal token formats).
+#   2. Allowlist known-safe placeholder values so we stop getting false positives
+#      from .env.example and the canonical AWS docs example.
+
+title = "billing-api custom scan config"
+
+# Extend the default Infisical/gitleaks rules instead of replacing them.
+[extend]
+useDefault = true
+
+# --- Custom rules -------------------------------------------------------------
+
+[[rules]]
+id        = "acme-personal-access-token"
+description = "Acme Corp partner API key (acme_pat_<env>_<32 hex>)"
+regex     = '''acme_pat_(live|test|dev)_[a-f0-9]{32}'''
+keywords  = ["acme_pat_"]
+tags      = ["acme", "api-key"]
+
+[[rules]]
+id        = "acme-webhook-secret"
+description = "Acme Corp webhook signing secret (acme_whsec_<40 hex>)"
+regex     = '''acme_whsec_[a-f0-9]{40}'''
+keywords  = ["acme_whsec_"]
+tags      = ["acme", "webhook"]
+
+# Example: tighten detection for Infisical machine-identity tokens if the default
+# rule does not cover the dotted-segment format you actually use.
+[[rules]]
+id        = "infisical-machine-identity-token"
+description = "Infisical machine identity token (st.<uuid>.<hex>.<hex>)"
+regex     = '''st\.[a-f0-9-]{36}\.[a-f0-9]{32}\.[a-f0-9]{16}'''
+keywords  = ["st."]
+tags      = ["infisical", "token"]
+
+# --- Global allowlist ---------------------------------------------------------
+# Suppresses known-safe placeholders. Without these, every scan reports the same
+# false positives from documentation and example files.
+
+[allowlist]
+description = "Ignore documentation examples and placeholder env files"
+
+# Don't scan these paths at all.
+paths = [
+  '''\.env\.example$''',
+  '''(^|/)node_modules/''',
+  '''(^|/)dist/''',
+]
+
+# Don't flag these specific strings even if a rule matches them.
+regexes = [
+  # AWS's own canonical documentation example values.
+  '''AKIAIOSFODNN7EXAMPLE''',
+  '''wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY''',
+]
